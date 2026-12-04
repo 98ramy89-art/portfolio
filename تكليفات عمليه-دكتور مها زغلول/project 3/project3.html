@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>النتائج</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container my-5" style="max-width: 750px;">
+  <h2 class="text-center mb-4">نتائج الطلاب</h2>
+
+  <div class="card p-4 mb-4">
+    <label class="form-label">اسم الطالب</label>
+    <input type="text" id="name" class="form-control mb-3">
+
+    <div class="row mb-3">
+      <div class="col-md-4">
+        <label class="form-label">مادة 1</label>
+        <input type="number" id="g1" class="form-control">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">مادة 2</label>
+        <input type="number" id="g2" class="form-control">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">مادة 3</label>
+        <input type="number" id="g3" class="form-control">
+      </div>
+    </div>
+
+    <label class="form-label">الحضور %</label>
+    <input type="number" id="att" class="form-control mb-3">
+
+    <div>
+      <button id="add" class="btn btn-primary">إضافة</button>
+      <button id="raafa" class="btn btn-warning">لجنة الرأفة</button>
+    </div>
+
+    <p id="error" class="text-danger mt-3 mb-0"></p>
+  </div>
+
+  <div class="card p-3 mb-4">
+    <h5>الطلاب</h5>
+    <div id="list"><p class="text-muted mb-0">مفيش طلاب لسه</p></div>
+  </div>
+
+  <div class="card p-3">
+    <h5>لجنة الرأفة</h5>
+    <div id="report"></div>
+  </div>
+</div>
+
+<script>
+class Student {
+  constructor(name, g1, g2, g3, att) {
+    this.name = name;
+    this.g1 = g1;
+    this.g2 = g2;
+    this.g3 = g3;
+    this.att = att;
+  }
+
+  average() {
+    return (this.g1 + this.g2 + this.g3) / 3;
+  }
+}
+
+let students = [];
+
+function valid(x) {
+  return x !== '' && x >= 0 && x <= 100;
+}
+
+document.getElementById('add').onclick = function () {
+  let name = document.getElementById('name').value.trim();
+  let g1 = document.getElementById('g1').value;
+  let g2 = document.getElementById('g2').value;
+  let g3 = document.getElementById('g3').value;
+  let att = document.getElementById('att').value;
+  let error = document.getElementById('error');
+
+  if (name == '') {
+    error.innerText = 'اكتب اسم الطالب';
+    return;
+  }
+  if (!valid(g1) || !valid(g2) || !valid(g3) || !valid(att)) {
+    error.innerText = 'الدرجات والحضور لازم يكونوا من 0 لـ 100';
+    return;
+  }
+  error.innerText = '';
+
+  let s = new Student(name, +g1, +g2, +g3, +att);
+  students.push(s);
+  showStudents();
+
+  document.getElementById('name').value = '';
+  document.getElementById('g1').value = '';
+  document.getElementById('g2').value = '';
+  document.getElementById('g3').value = '';
+  document.getElementById('att').value = '';
+};
+
+function showStudents() {
+  let html = '';
+  for (let s of students) {
+    html += '<div class="border-bottom py-2">' + s.name +
+            ' - المتوسط: ' + s.average().toFixed(2) +
+            ' - الحضور: ' + s.att + '%</div>';
+  }
+  document.getElementById('list').innerHTML = html;
+}
+
+document.getElementById('raafa').onclick = function () {
+  let report = document.getElementById('report');
+
+  // اللي متوسطه من 40 لـ 49 ياخد 5 درجات
+  let list = students.filter(s => s.average() >= 40 && s.average() < 50);
+
+  if (list.length == 0) {
+    report.innerHTML = '<p class="text-muted mb-0">مفيش طلاب يستحقوا الرأفة</p>';
+    return;
+  }
+
+  let newAvgs = list.map(s => s.average() + 5);
+  let total = newAvgs.reduce((a, b) => a + b, 0);
+  let names = list.map(s => s.name).join('، ');
+
+  report.innerHTML =
+    '<p>العدد: ' + list.length + '</p>' +
+    '<p>الأسماء: ' + names + '</p>' +
+    '<p class="mb-0">المتوسط بعد الرأفة: ' + (total / list.length).toFixed(2) + '</p>';
+};
+</script>
+
+</body>
+</html>
